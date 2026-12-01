@@ -11,7 +11,8 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "postbuild": "tsx scripts/update-readme.ts",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "version": "npm run build && git add README.md dist/js/sheets-facets.js"
   },
   "devDependencies": {
     "@lit-labs/rollup-plugin-minify-html-literals": "^0.2.0",
