@@ -149,7 +149,9 @@ Put together, with the script from step 2 on the page:
 
 ## 📖 HTML Reference
 
-Every element and attribute is documented in the [HTML Reference](docs/html-reference.md). Common next steps:
+Every element and attribute is documented in the [HTML Reference](docs/html-reference.md). 
+
+Common next steps:
 
 | To… | See |
 |---|---|
