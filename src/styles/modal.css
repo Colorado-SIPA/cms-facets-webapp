@@ -73,6 +73,10 @@
                     .label {
                         font-weight: bold;
                     }
+
+                    ul.bullet-list li {
+                        margin-top: 0.5rem;
+                    }
                 }
 
                 li.has-pills {

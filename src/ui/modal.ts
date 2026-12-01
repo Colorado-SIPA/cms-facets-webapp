@@ -1,9 +1,10 @@
 import { html } from '../utils/html';
 import { renderMetaData } from './cards';
-import type { ParsedItem } from '../types';
+import { getUniqueId } from '../utils/get-unique-id';
+import type { ParsedItem, TooltipTerm } from '../types';
 import { t, type Language } from '../i18n';
 
-export function renderAndOpenModal(item: ParsedItem, root: ShadowRoot, lang: Language): void {
+export function renderAndOpenModal(item: ParsedItem, root: ShadowRoot, lang: Language, tooltipTerms: TooltipTerm[]): void {
     const dialog = root.querySelector<HTMLDialogElement>('#details-modal');
     if (!dialog) return;
 
@@ -19,7 +20,7 @@ export function renderAndOpenModal(item: ParsedItem, root: ShadowRoot, lang: Lan
     if (bodyEl) {
         bodyEl.innerHTML = html`
             <ul class="properties-list">
-                ${renderMetaData(item.modalMetaData, item.modalTitle, lang)}
+                ${renderMetaData(item.modalMetaData, item.modalTitle, lang, `tt-${getUniqueId()}-modal-${item.id}`, tooltipTerms)}
             </ul>
             
             <div>

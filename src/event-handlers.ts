@@ -1,7 +1,11 @@
 import type { SheetsFacetsWidget } from './index';
+import { setupTooltips } from './ui/tooltip';
 
 export function setupEventListeners(widget: SheetsFacetsWidget, root: ShadowRoot): void {
-    // 1. Global Click Delegation (Attached to root)
+    // Accessible tooltips (hover, focus, click/tap, Escape)
+    setupTooltips(root);
+
+    // Global Click Delegation (Attached to root)
     root.addEventListener('click', (e) => {
         const target = e.target as HTMLElement;
         if (target.tagName === 'DIALOG') {
@@ -93,7 +97,7 @@ export function setupEventListeners(widget: SheetsFacetsWidget, root: ShadowRoot
         }
     });
 
-    // 2. Localized Keyboard Events (Querying inside root)
+    // Localized Keyboard Events (Querying inside root)
     const searchInput = root.querySelector('#search_text') as HTMLInputElement;
     if (searchInput) {
         searchInput.addEventListener('keydown', (e) => {

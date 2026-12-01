@@ -1,6 +1,7 @@
 import { html } from '../utils/html';
 import { sanitizeHTML } from '../utils/sanitize-html';
 import { getUniqueId } from '../utils/get-unique-id';
+import { renderRichText } from './tooltip';
 import type { FilterOptions, ActiveFilters, FilterItemDef } from '../types';
 import { t, type Language } from '../i18n';
 
@@ -31,19 +32,37 @@ const createFilterGroup = (
         const isChecked = active[category]?.some(f => f.label === opt.label) ? 'checked' : '';
         const inputId = `filter_${instanceId}_${filterId}_${index}`;
 
+        let labelHtml = html`<label for="${inputId}">${sanitizeHTML(opt.label)}</label>`;
+        let a11yAttrs = '';
+        let tooltipBubbles = '';
+
+        // A tooltip trigger (button) cannot live inside a <label>, so the label is split:
+        // plain text stays clickable via <label for>, and aria-labelledby provides the full name.
+        // Icon triggers sit after the named span so they stay out of the checkbox's name.
+        if (opt.segments) {
+            const nameId = `${inputId}_name`;
+            const richText = renderRichText(opt.segments, inputId, lang, text => html`<label for="${inputId}">${text}</label>`);
+
+            labelHtml = html`<span class="filter-label"><span id="${nameId}">${richText.inline}</span>${richText.icons}</span>`;
+            a11yAttrs = `aria-labelledby="${nameId}" aria-describedby="${richText.ids.join(' ')}"`;
+            tooltipBubbles = richText.bubbles;
+        }
+
         return html`
             <li>
-                <input 
-                    type="checkbox" 
-                    class="filter_items" 
-                    value="${sanitizeHTML(opt.value)}" 
-                    id="${inputId}" 
-                    data-action="toggle_filter" 
-                    data-category="${sanitizeHTML(category)}" 
+                <input
+                    type="checkbox"
+                    class="filter_items"
+                    value="${sanitizeHTML(opt.value)}"
+                    id="${inputId}"
+                    data-action="toggle_filter"
+                    data-category="${sanitizeHTML(category)}"
                     data-label="${sanitizeHTML(opt.label)}"
+                    ${a11yAttrs}
                     ${isChecked}
                 >
-                <label for="${inputId}">${sanitizeHTML(opt.label)}</label>
+                ${labelHtml}
+                ${tooltipBubbles}
             </li>
         `;
     }).join('');

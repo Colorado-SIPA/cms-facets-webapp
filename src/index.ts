@@ -165,7 +165,7 @@ export class SheetsFacetsWidget extends HTMLElement {
         const item = this.state.filteredData.find(i => i.id === itemId);
         if (!item) return;
         this.state.lastFocusedElement = triggerBtn;
-        renderAndOpenModal(item, this.root as ShadowRoot, this.state.config.lang);
+        renderAndOpenModal(item, this.root as ShadowRoot, this.state.config.lang, this.state.config.tooltipTerms);
     }
 
     public closeModal() {

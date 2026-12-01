@@ -6,7 +6,7 @@
         <title>Climate Facets Widget Dev</title>
     </head>
     <body>
-        <sheets-facets sheet-id="1AukfTSBie7B8ArTKY07dQEjCZ-_9JphY--qXMCxcEH8" sheet-name="English" items-per-page="21" columns="3" hidden>
+        <sheets-facets sheet-id="1_TGIFzFnZkeTWCD5kxyDK5X2diClI-SKOgXoqtL_lzw" sheet-name="English" items-per-page="21" hidden>
             <!-- define the search filters -->
             <search-filters>
                 <filter-group match="any">
@@ -15,10 +15,29 @@
                     <filter-item>Electrical</filter-item>
                     <filter-item>General Contracting</filter-item>
                     <filter-item>Heating, ventilation, air conditioning (HVAC)</filter-item>
-                    <filter-item>Other</filter-item>
                     <filter-item>Plumbing</filter-item>
                     <filter-item>Ventilation, air sealing, and insulation</filter-item>
                     <filter-item>Whole Home Assessments</filter-item>
+                    <filter-item>Other</filter-item>
+                </filter-group>
+                <filter-group match="any">
+                    <filter-title>Programs Served</filter-title>
+                    <filter-item>
+                        HEAR Single-Family
+                        <tooltip-text content="Home Electrification and Appliance Rebates for Single Family Homes" icon></tooltip-text>
+                    </filter-item>
+                    <filter-item>
+                        HER Manufactured or Mobile
+                        <tooltip-text content="Home Efficiency Rebates for Manufactured or Mobile Homes" icon></tooltip-text>
+                    </filter-item>
+                    <filter-item>
+                        HEAR Small Multifamily
+                        <tooltip-text content="Home Electrification and Appliance Rebates for multifamily buildings smaller than 50,000 square feet" icon></tooltip-text>
+                    </filter-item>
+                    <filter-item>
+                        HER Large Multifamily
+                        <tooltip-text content="Home Efficiency Rebates for multifamily buildings 50,000 square feet or larger" icon></tooltip-text>
+                    </filter-item>
                 </filter-group>
                 <filter-group match="all">
                     <filter-title>Service Options</filter-title>
@@ -94,6 +113,11 @@
                 </filter-group>
             </search-filters>
 
+            <!-- specify tooltip text in both card and modal values -->
+            <tooltip-glossary>
+                <tooltip-text content="Home Electrification and Appliance Rebates">HEAR</tooltip-text>
+            </tooltip-glossary>
+
             <!-- define the UI card layout -->
             <search-results>
                 <card-layout>
@@ -101,9 +125,10 @@
                         <card-title column="0"></card-title>
                     </card-link>
                     <card-body>
-                        <card-content column="1" label="Email" link-type="mailto" anchor-text="Send a Message" aria-label="Send a message to [[TITLE]]"></card-content>
+                        <card-content column="1" label="Email" link-type="mailto" anchor-text="Send a Message" aria-label="Send a Message to [[TITLE]]"></card-content>
                         <card-content column="2" label="Phone" link-type="tel"></card-content>
                         <card-content column="4" label="Service in Spanish"></card-content>
+                        <card-content column="7" label="Programs Served" format="list"></card-content>
                         <card-content column="8" label="Services Offered" format="list"></card-content>
                     </card-body>
                     <card-action trigger="modal">View Full Details</card-action>
@@ -118,11 +143,11 @@
                 <modal-body>
                     <modal-content column="1" label="Email" link-type="mailto"></modal-content>
                     <modal-content column="2" label="Phone" link-type="tel"></modal-content>
-                    <modal-content column="3" label="Web" link-type="web" anchor-text="[[TITLE]] Website Link"></modal-content>
+                    <modal-content column="3" label="Web" link-type="web" anchor-text="[[TITLE]] Website"></modal-content>
                     <modal-content column="4" label="Service in Spanish"></modal-content>
                     <modal-content column="5" label="Serves Region 2"></modal-content>
                     <modal-content column="6" label="Counties Served" format="pills"></modal-content>
-                    <modal-content column="7" label="Programs Served"></modal-content>
+                    <modal-content column="7" label="Programs Served" format="list"></modal-content>
                     <modal-content column="8" label="Services Offered" format="pills"></modal-content>
                 </modal-body>
             </modal-layout>

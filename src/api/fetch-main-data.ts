@@ -58,6 +58,7 @@ export async function fetchMainData(config: AppConfig): Promise<ParsedItem[]> {
 function mapMetaData(schemaDefs: MetaDataDef[], row: string[]): MetaDataValue[] {
     return schemaDefs.map(def => ({
         label: def.label,
+        labelSegments: def.labelSegments,
         value: cleanCellData(row[def.columnIndex]),
         columnIndex: def.columnIndex,
         linkType: def.linkType,

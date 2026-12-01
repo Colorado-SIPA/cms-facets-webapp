@@ -1,9 +1,11 @@
 import { html } from '../utils/html';
 import { sanitizeHTML } from '../utils/sanitize-html';
 import { sanitizeUrl } from '../utils/sanitize-url';
+import { getUniqueId } from '../utils/get-unique-id';
+import { renderRichText, markTooltipTerms } from './tooltip';
 import { t, type Language } from '../i18n';
 
-import type { ParsedItem, MetaDataValue, AppConfig } from '../types';
+import type { ParsedItem, MetaDataValue, AppConfig, TooltipTerm } from '../types';
 
 export function renderCards(items: ParsedItem[], root: ShadowRoot, config: AppConfig): void {
     const container = root.querySelector('.container_data');
@@ -16,9 +18,11 @@ export function renderCards(items: ParsedItem[], root: ShadowRoot, config: AppCo
         return;
     }
 
+    const instanceId = getUniqueId();
+
     container.innerHTML = items.map(item => {
 
-        // 1. Conditionally render the title as plain text or a link
+        // Conditionally render the title as plain text or a link
         const titleHtml = (() => {
             if (item.link && item.link !== '') {
 
@@ -35,7 +39,7 @@ export function renderCards(items: ParsedItem[], root: ShadowRoot, config: AppCo
             else return `${sanitizeHTML(item.title)}`;
         })();
 
-        // 2. Generate the Action Button with hidden A11y text
+        // Generate the Action Button with hidden A11y text
         const actionHtml = (() => {
             if (config.schema.cardActionText) {
                 return html`
@@ -52,7 +56,7 @@ export function renderCards(items: ParsedItem[], root: ShadowRoot, config: AppCo
                     <h3 class="card-title">${titleHtml}</h3>
                     <div class="card-properties">
                         <ul class="properties-list">
-                            ${renderMetaData(item.metaData, item.title, config.lang)}
+                            ${renderMetaData(item.metaData, item.title, config.lang, `tt-${instanceId}-card-${item.id}`, config.tooltipTerms)}
                         </ul>
                     </div>
                     ${actionHtml}
@@ -61,12 +65,37 @@ export function renderCards(items: ParsedItem[], root: ShadowRoot, config: AppCo
         `}).join('');
 }
 
-export const renderMetaData = (metaData: MetaDataValue[], _title: string, lang: Language): string => {
-    return metaData.map(meta => {
-        let displayValue = meta.value === '' ? t(lang, 'notAvailable') : sanitizeHTML(meta.value);
+/**
+ * @param idPrefix Unique prefix for generated element ids (e.g. tooltips) within this render
+ * @param tooltipTerms Terms that get a tooltip wherever they appear in a value
+ */
+export const renderMetaData = (
+    metaData: MetaDataValue[],
+    _title: string,
+    lang: Language,
+    idPrefix: string,
+    tooltipTerms: TooltipTerm[]
+): string => {
+    return metaData.map((meta, index) => {
+        const fieldId = `${idPrefix}-${index}`;
+        let bubbles = '';
+
+        // Escapes a value, turning any tooltip terms into tooltip triggers.
+        // Link text can't contain buttons, so links (rendered below) are left as is.
+        const isLink = meta.value !== '' && (meta.linkType === 'mailto' || meta.linkType === 'tel' || meta.linkType === 'web');
+        const withTerms = (text: string, key: string): string => {
+            if (isLink) return sanitizeHTML(text);
+            const richText = renderRichText(markTooltipTerms(text, tooltipTerms), `${fieldId}-${key}`, lang);
+            bubbles += richText.bubbles;
+            return richText.inline;
+        };
+
+        // Pills and lists are marked item by item below
+        const isBlockValue = (meta.format === 'pills' || meta.format === 'list') && meta.value !== '';
+        let displayValue = meta.value === '' ? t(lang, 'notAvailable') : isBlockValue ? '' : withTerms(meta.value, 'value');
 
         // Format Pills and Lists
-        if ((meta.format === 'pills' || meta.format === 'list') && meta.value !== '') {
+        if (isBlockValue) {
 
             // Split by comma ONLY if followed by an even number of quotes
             const rawItems = meta.value.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/);
@@ -90,12 +119,12 @@ export const renderMetaData = (metaData: MetaDataValue[], _title: string, lang: 
 
             if (meta.format === 'pills') {
                 const pills = uniqueItems
-                    .map(item => html`<li class="pill">${sanitizeHTML(item)}</li>`)
+                    .map((item, i) => html`<li class="pill">${withTerms(item, `item-${i}`)}</li>`)
                     .join('');
                 displayValue = html`<ul class="pill-container">${pills}</ul>`;
             } else if (meta.format === 'list') {
                 const listItems = uniqueItems
-                    .map(item => html`<li>${sanitizeHTML(item)}</li>`)
+                    .map((item, i) => html`<li>${withTerms(item, `item-${i}`)}</li>`)
                     .join('');
                 displayValue = html`<ul class="bullet-list">${listItems}</ul>`;
             }
@@ -158,11 +187,28 @@ export const renderMetaData = (metaData: MetaDataValue[], _title: string, lang: 
 
         const liClass = meta.format === 'pills' ? 'class="has-pills"' : 'class="property"';
 
-        if (meta.label) {
+        // Labels written as child content may contain tooltips
+        let labelHtml = meta.label ? sanitizeHTML(meta.label) : '';
+        let icons = '';
+        if (meta.labelSegments) {
+            const richText = renderRichText(meta.labelSegments, fieldId, lang);
+            labelHtml = richText.inline;
+            icons = richText.icons;
+            bubbles = richText.bubbles + bubbles;
+        }
+
+        // Icon tooltips follow the value ("Label: Value (?)"). Pills and lists start on
+        // their own line, so their icons follow the label instead ("Label: (?)").
+        if (labelHtml && (isBlockValue || meta.format === 'pills')) {
             return html`
-                <li ${liClass}><span class="label">${sanitizeHTML(meta.label)}:</span> ${displayValue}</li>
+                <li ${liClass}><span class="label">${labelHtml}:${icons}</span>${bubbles} ${displayValue}</li>
             `;
         }
-        return html`<li ${liClass}>${displayValue}</li>`;
+        if (labelHtml) {
+            return html`
+                <li ${liClass}><span class="label">${labelHtml}:</span> ${displayValue}${icons}${bubbles}</li>
+            `;
+        }
+        return html`<li ${liClass}>${displayValue}${icons}${bubbles}</li>`;
     }).join('');
 };
