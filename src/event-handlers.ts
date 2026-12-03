@@ -70,7 +70,7 @@ export function setupEventListeners(widget: SheetsFacetsWidget, root: ShadowRoot
                 if (controlsId) {
                     const panel = root.querySelector(`#${controlsId}`) as HTMLElement;
                     if (panel) {
-                        panel.classList.toggle('is-collapsed', isExpanded);
+                        panel.hidden = isExpanded;
                     }
                 }
                 break;

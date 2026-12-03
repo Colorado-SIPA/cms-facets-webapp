@@ -69,9 +69,8 @@
             border-top: 0;
             padding: 1rem;
 
-            /* Collapsed state (mobile accordion). Visibility keeps the
-               content out of the tab order and accessibility tree. */
-            &.is-collapsed {
+            &[hidden] {
+                display: grid !important;
                 grid-template-rows: 0fr;
                 border: none;
             }
@@ -83,18 +82,22 @@
                 visibility: visible;
             }
 
-            &.is-collapsed > section {
+            &[hidden] > section {
                 visibility: hidden;
             }
 
             @media (min-width: 769px) {
-                display: block;
+                display: block !important;
                 transition: none;
                 border: none;
                 padding: 0;
 
+                &[hidden] {
+                    display: block !important;
+                }
+
                 > section,
-                &.is-collapsed > section {
+                &[hidden] > section {
                     overflow: visible;
                     transition: none;
                     visibility: visible;

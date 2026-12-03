@@ -18,7 +18,7 @@ export function injectLayoutSkeleton(root: ShadowRoot, hasFilters: boolean, lang
             </button>
 
             <!-- Collapsible Content Area -->
-            <div id="filter-sidebar-content" class="filter-sidebar-content is-collapsed">
+            <div id="filter-sidebar-content" class="filter-sidebar-content" hidden>
                 <section class="search-filters" aria-labelledby="search-filters-heading">
                     <h2 id="search-filters-heading">${t(lang, 'searchFilters')}</h2>
                     <search>
