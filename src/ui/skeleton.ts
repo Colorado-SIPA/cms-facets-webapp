@@ -56,7 +56,7 @@ export function injectLayoutSkeleton(root: ShadowRoot, hasFilters: boolean, lang
             </dialog>                
             
             <div class="main-content">
-                <section id="main-container" aria-labelledby="search-results-heading">
+                <section id="main-container" aria-label="${t(lang, 'searchResultsTitle')}">
                     <h2 id="search-results-heading">${t(lang, 'searchResultsTitle')}</h2>
                     
                     <!-- The Spinner -->
