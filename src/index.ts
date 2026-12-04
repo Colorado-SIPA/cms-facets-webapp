@@ -3,6 +3,7 @@ import { fetchMainData } from './api/fetch-main-data';
 import { html } from './utils/html';
 import { initializeConfig } from './config';
 import { injectLayoutSkeleton } from './ui/skeleton';
+import { setupFilterPanel } from './ui/filter-panel';
 import { renderAndOpenModal, hideModal } from './ui/modal';
 import { renderCards } from './ui/cards';
 import { renderFilters } from './ui/filters';
@@ -62,6 +63,7 @@ export class SheetsFacetsWidget extends HTMLElement {
 
             const hasFilters = Object.keys(this.state.availableFilters).length > 0;
             injectLayoutSkeleton(this.root as ShadowRoot, hasFilters, this.state.config.lang, this.state.config.columns);
+            setupFilterPanel(this.root);
 
             if (this.hidden) this.hidden = false;
             const mainData = await fetchMainData(this.state.config);

@@ -19,9 +19,9 @@ export function injectLayoutSkeleton(root: ShadowRoot, hasFilters: boolean, lang
 
             <!-- Collapsible Content Area -->
             <div id="filter-sidebar-content" class="filter-sidebar-content" hidden>
-                <section class="search-filters" aria-labelledby="search-filters-heading">
+                <section class="search-filters" aria-label="${t(lang, 'searchFilters')}">
                     <h2 id="search-filters-heading">${t(lang, 'searchFilters')}</h2>
-                    <search>
+                    <search aria-label="${t(lang, 'searchLabel')}">
                         <label for="search_text" class="visually-hidden">${t(lang, 'filterResults')}</label>
                         <div class="input-group">
                             <input type="search" class="form-control" name="search_text" id="search_text" placeholder="${t(lang, 'searchPlaceholder')}" autocomplete="off"/>
@@ -30,8 +30,7 @@ export function injectLayoutSkeleton(root: ShadowRoot, hasFilters: boolean, lang
                         <button type="button" class="btn-clear" data-action="clear_filters">${t(lang, 'clearFilters')}</button>
                     </search>
                     <div id="mobile-pagination-summary" class="mobile-summary" aria-hidden="true"></div>
-                    <div class="filters"></div>
-                    
+                    <section class="filters" aria-label="${t(lang, 'checkboxFilters')}"></section>
                 </section>
             </div>
         </div>
@@ -39,7 +38,11 @@ export function injectLayoutSkeleton(root: ShadowRoot, hasFilters: boolean, lang
 
     tempWrapper.innerHTML = html`
         <section class="main-page container ${hasFilters ? 'has-sidebar' : 'no-sidebar'}" id="main-page" aria-label="${t(lang, 'appRegionAria')}">
-            
+
+            <!-- Screen-reader intro. Also keeps the first inner landmark from starting at the
+                 same point as this region, which makes some screen readers drop it from their landmark lists. -->
+            <p class="visually-hidden">${t(lang, hasFilters ? 'appIntro' : 'appIntroNoFilters')}</p>
+
             ${sidebarHtml}
             
             <dialog id="details-modal" aria-labelledby="modal-title-id" aria-modal="true">
